@@ -36,7 +36,7 @@ import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
-import org.kohsuke.stapler.StaplerRequest;
+import org.kohsuke.stapler.StaplerRequest2;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import hudson.Extension;
@@ -51,7 +51,7 @@ import hudson.util.FormValidation;
  * @author dty
  */
 public class CollapsingSectionNote extends ConsoleNote {
-    
+
     @Nonnull
     private String sectionDisplayName;
     @Nonnull
@@ -118,7 +118,7 @@ public class CollapsingSectionNote extends ConsoleNote {
 
     @Extension
     public static final class DescriptorImpl extends ConsoleAnnotationDescriptor {
-        
+
         @CheckForNull
         private CollapsingSectionNote[] sections;
         private boolean numberingEnabled;
@@ -129,7 +129,7 @@ public class CollapsingSectionNote extends ConsoleNote {
         public DescriptorImpl() {
             load();
         }
-        
+
         @Override
         public String getDisplayName() {
             return "Console Section";
@@ -156,7 +156,7 @@ public class CollapsingSectionNote extends ConsoleNote {
         public boolean isNumberingEnabled() {
             return numberingEnabled;
         }
-        
+
         @Nonnull
         public CollapsingSectionsConfiguration getConfiguration() {
             return configuration;
@@ -168,18 +168,18 @@ public class CollapsingSectionNote extends ConsoleNote {
             // Enable configuration cache
             configuration = new CollapsingSectionsConfiguration(sections, numberingEnabled);
         }
-          
+
         @Override
         @SuppressWarnings("unchecked") // cast to T[]
-        public boolean configure(StaplerRequest req, JSONObject json) throws FormException {
+        public boolean configure(StaplerRequest2 req, JSONObject json) throws FormException {
             setSections(req.bindJSONToList(clazz, json.get("consolesection")).toArray((CollapsingSectionNote[]) Array.newInstance(clazz, 0)));
             numberingEnabled = json.getBoolean("numberingEnabled");
             configuration = new CollapsingSectionsConfiguration(sections, numberingEnabled);
             save();
-            
+
             return true;
         }
-        
+
         @Restricted(NoExternalUse.class)
         public FormValidation doCheckSectionStartPattern(@QueryParameter String sectionStartPattern) {
             try {
@@ -189,10 +189,10 @@ public class CollapsingSectionNote extends ConsoleNote {
             }
             return FormValidation.ok();
         }
-        
+
         @Restricted(NoExternalUse.class)
         public FormValidation doCheckSectionEndPattern(@QueryParameter String sectionEndPattern) {
             return doCheckSectionStartPattern(sectionEndPattern);
         }
-     }
+    }
 }
